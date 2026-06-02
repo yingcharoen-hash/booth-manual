@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คู่มือรหัสบูธ – ระบบหลายอาคาร</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4ade80;
+    --accent2: #60a5fa;
+    --accent3: #facc15;
+    --accent4: #f87171;
+    --purple: #c084fc;
+    --text: #e8eaf6;
+    --muted: #7b82a8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 19px;
+    line-height: 1.75;
+    padding: 40px 20px 80px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ─── Header ─── */
+  .header { border-left: 4px solid var(--accent); padding-left: 20px; margin-bottom: 48px; }
+  .header .tag { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px; }
+  .header h1 { font-size: 40px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+  .header p { color: var(--muted); font-size: 18px; }
+
+  /* ─── Section ─── */
+  .section { margin-bottom: 52px; }
+  .section-title { font-size: 13px; font-family: 'IBM Plex Mono', monospace; color: var(--accent2); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── Code Anatomy ─── */
+  .code-anatomy { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px; overflow-x: auto; }
+  .code-block { display: flex; align-items: stretch; gap: 2px; margin-bottom: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; flex-wrap: wrap; }
+  .seg { display: flex; flex-direction: column; align-items: center; }
+  .seg .chars { padding: 12px 18px; border-radius: 6px; letter-spacing: 3px; white-space: nowrap; }
+  .seg .label { font-family: 'Sarabun', sans-serif; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 8px; text-align: center; letter-spacing: 0; max-width: 90px; line-height: 1.4; }
+  .sep-dot { display: flex; align-items: flex-start; padding-top: 12px; color: var(--border); font-size: 28px; padding-bottom: 42px; }
+  .c1 .chars { background: #1a3a2a; color: var(--accent); border: 1px solid #2d6a4f; }
+  .c2 .chars { background: #1a2a3a; color: var(--accent2); border: 1px solid #1e3a5f; }
+  .c3 .chars { background: #2a2a1a; color: var(--accent3); border: 1px solid #78350f; }
+  .c4 .chars { background: #2a1a1a; color: var(--accent4); border: 1px solid #7f1d1d; }
+  .c5 .chars { background: #22183a; color: var(--purple); border: 1px solid #4c1d95; }
+
+  /* ─── Field Table ─── */
+  .field-table { width: 100%; border-collapse: collapse; }
+  .field-table th { text-align: left; font-size: 13px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .field-table td { padding: 16px 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 17px; }
+  .field-table tr:last-child td { border-bottom: none; }
+  .field-table tr:hover td { background: var(--surface2); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+  .pos-label { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600; }
+  .code-pill { display: inline-block; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; padding: 2px 10px; color: var(--accent); margin: 2px 2px; }
+
+  /* ─── Building examples tabs ─── */
+  .bld-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .bld-tab { padding: 6px 18px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-family: 'IBM Plex Mono', monospace; font-size: 13px; cursor: pointer; color: var(--muted); transition: all .2s; }
+  .bld-tab.active { background: var(--accent2); color: #0f1117; border-color: var(--accent2); font-weight: 600; }
+  .bld-panel { display: none; }
+  .bld-panel.active { display: block; }
+
+  /* ─── Floor Plan Simulator ─── */
+  .sim-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .sim-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .sim-controls label { font-size: 15px; color: var(--muted); }
+  .sim-controls select, .sim-controls input[type=number] {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 15px;
+    padding: 6px 10px; outline: none; width: 80px;
+  }
+  .sim-controls select { width: 100px; }
+
+  .floor-plan-outer { display: flex; justify-content: center; overflow-x: auto; }
+  .floor-plan { display: inline-grid; gap: 4px; position: relative; }
+
+  .fp-cell {
+    width: 110px; height: 90px;
+    border-radius: 7px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+    position: relative;
+    user-select: none;
+    text-align: center;
+    gap: 3px;
+  }
+  .fp-cell.booth-green { background: #1a3a28; border-color: #2d6a4f; color: #6ee7a0; }
+  .fp-cell.booth-blue { background: #1a2a3a; border-color: #1e4a7a; color: #93c5fd; }
+  .fp-cell.booth-yellow { background: #2a2200; border-color: #a16207; color: #fde68a; }
+  .fp-cell.booth-pillar { background: #281a1a; border-color: #7f1d1d; color: #fca5a5; }
+  .fp-cell.booth-empty { background: #161820; border-color: #1e2235; color: #3a3f5c; cursor: default; }
+  .fp-cell.selected { box-shadow: 0 0 0 2px #fff; z-index: 2; transform: scale(1.06); }
+  .fp-cell .cell-bld { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .fp-cell .cell-pillar { font-size: 10px; opacity: 0.75; }
+  .fp-cell .cell-seq { font-size: 14px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+
+  /* row/col labels */
+  .fp-row-label { display: flex; align-items: center; justify-content: center; width: 44px; height: 90px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--accent2); font-weight: 700; }
+  .fp-col-label { display: flex; align-items: center; justify-content: center; width: 110px; height: 32px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--accent3); font-weight: 700; }
+  .fp-corner { width: 44px; height: 32px; }
+
+  /* axis arrows */
+  .axis-row { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--accent2); font-family: 'IBM Plex Mono', monospace; margin-bottom: 8px; }
+  .axis-col { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--accent3); font-family: 'IBM Plex Mono', monospace; margin-bottom: 14px; }
+  .arrow { font-size: 16px; }
+
+  /* ─── Info Panel ─── */
+  .info-panel {
+    margin-top: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    display: none;
+  }
+  .info-panel.show { display: block; }
+  .info-panel .ip-code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    display: flex; gap: 4px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .ip-seg { padding: 5px 12px; border-radius: 5px; }
+  .ip-s1 { background:#1a3a2a; color:var(--accent); }
+  .ip-s2 { background:#1a2a3a; color:var(--accent2); }
+  .ip-s3 { background:#2a2a1a; color:var(--accent3); }
+  .ip-s4 { background:#2a1a1a; color:var(--accent4); }
+  .ip-s5 { background:#22183a; color:var(--purple); }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  .info-row { display: flex; justify-content: space-between; font-size: 15px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .ik { color: var(--muted); }
+  .info-row .iv { font-family: 'IBM Plex Mono', monospace; color: var(--text); font-size: 15px; }
+
+  /* ─── Examples grid ─── */
+  .examples-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .example-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; transition: border-color .2s; }
+  .example-card:hover { border-color: var(--accent); }
+  .example-card .raw-code { font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 1px; display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 14px; }
+  .example-card .raw-code span { padding: 3px 7px; border-radius: 4px; font-weight: 600; }
+  .example-card .detail-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .example-card .detail-row:last-child { border-bottom: none; }
+  .example-card .detail-row .val { color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  .example-card .card-name { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .example-card .card-bld { font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; margin-bottom: 12px; }
+
+  /* ─── Rules ─── */
+  .rule-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .rule-list li { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent3); border-radius: 8px; padding: 16px 20px; font-size: 17px; }
+  .rule-no { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--accent3); letter-spacing: 2px; margin-bottom: 4px; }
+
+  /* ─── Move steps ─── */
+  .move-steps { display: flex; flex-direction: column; gap: 14px; }
+  .move-step { display: flex; gap: 16px; align-items: flex-start; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent2); color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 600; font-size: 17px; margin-bottom: 4px; }
+  .step-desc { font-size: 16px; color: var(--muted); }
+
+  footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .note-box { background: #1a2a1a; border: 1px solid #2d6a4f; border-radius: 8px; padding: 14px 18px; font-size: 16px; color: #86efac; margin-bottom: 20px; }
+
+  /* legend dots */
+  .legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .legend-swatch { width: 22px; height: 22px; border-radius: 4px; flex-shrink: 0; }
+  /* ─── Pillar Diagram ─── */
+  .pillar-layouts { display: flex; flex-direction: column; gap: 36px; }
+  .pillar-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 24px 20px; }
+  .pillar-label { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .pillar-desc { font-size: 15px; color: var(--muted); margin-bottom: 22px; }
+
+  /* ── booth card ── */
+  .pb {
+    border-radius: 0;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 5px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .pb.green   { background: #1a3a28; border: 1.5px solid #2d6a4f; }
+  .pb.blue    { background: #1a2a3a; border: 1.5px solid #1e4a7a; }
+  .pb.yellow-b{ background: #2a2200; border: 1.5px solid #a16207; }
+
+  .pb-code-line   { display:flex; gap:2px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; }
+  .pb-code-line-v { display:flex; gap:2px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; }
+  .pb-name  { font-family:'Sarabun',sans-serif; font-size:14px; color:#a7f3d0; font-weight:600; margin-top:2px; }
+  .pb-name-v{ font-family:'Sarabun',sans-serif; font-size:14px; color:#93c5fd; font-weight:600; margin-top:2px; }
+
+  .ps1  { background:#1a3a2a; color:var(--accent);  padding:1px 4px; border-radius:3px; }
+  .ps2  { background:#1a2a3a; color:var(--accent2); padding:1px 4px; border-radius:3px; }
+  .ps3  { background:#2a2a1a; color:var(--accent3); padding:1px 4px; border-radius:3px; }
+  .ps4r { background:#3a0a0a; color:#ff6b6b; padding:1px 5px; border-radius:3px; border:1.5px solid #dc2626; }
+  .ps4g { background:#0a2a0a; color:#4ade80; padding:1px 5px; border-radius:3px; border:1.5px solid #166534; }
+  .ps5  { background:#22183a; color:var(--purple); padding:1px 4px; border-radius:3px; }
+
+  /* ── pillar dot — absolute on shared border ── */
+  .pdot-abs {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #dc2626;
+    border: 2px solid #fff;
+    box-shadow: 0 0 8px #ff0000cc;
+    z-index: 10;
+  }
+  /* top-right corner of left booth = top-left corner of right booth */
+  .pdot-tr { top: -7px; right: -7px; }
+  /* bottom-right corner */
+  .pdot-br { bottom: -7px; right: -7px; }
+
+  /* ── 2×2 layout ── */
+  .pillar-grid-wrap { display:flex; flex-direction:column; align-items:center; gap:18px; }
+
+  /* 2 rows × 2 cols, flush, pillar dot sits at shared corner */
+  .p2x2-flush {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 0;
+    width: fit-content;
+  }
+  /* round outer corners only */
+  .p2x2-flush .pb:nth-child(1) { border-radius: 8px 0 0 0; }
+  .p2x2-flush .pb:nth-child(2) { border-radius: 0 8px 0 0; }
+  .p2x2-flush .pb:nth-child(3) { border-radius: 0 0 0 8px; }
+  .p2x2-flush .pb:nth-child(4) { border-radius: 0 0 8px 0; }
+  /* collapse double borders */
+  .p2x2-flush .pb:nth-child(1),
+  .p2x2-flush .pb:nth-child(2) { border-bottom-width: 0.75px; }
+  .p2x2-flush .pb:nth-child(3),
+  .p2x2-flush .pb:nth-child(4) { border-top-width: 0.75px; }
+  .p2x2-flush .pb:nth-child(1),
+  .p2x2-flush .pb:nth-child(3) { border-right-width: 0.75px; }
+  .p2x2-flush .pb:nth-child(2),
+  .p2x2-flush .pb:nth-child(4) { border-left-width: 0.75px; }
+
+  /* position legend */
+  .pillar-arrow-row { display:flex; flex-wrap:wrap; gap:10px 20px; justify-content:center; font-size:15px; margin-top:4px; }
+  .pa-item { display:flex; align-items:center; gap:8px; }
+  .pa-dot  { font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:700; padding:2px 9px; border-radius:4px; }
+  .pa-dot.red { background:#3a0a0a; color:#ff6b6b; border:2px solid #dc2626; }
+
+  /* ── linear flush layout ── */
+  .pillar-linear-wrap { display:flex; flex-direction:column; gap:14px; overflow-x:auto; }
+
+  .plinear-flush {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    width: fit-content;
+  }
+  .plinear-flush .pb { min-width: 130px; max-width: 150px; }
+  /* flush borders */
+  .plinear-flush .pb:first-child { border-radius: 8px 0 0 8px; }
+  .plinear-flush .pb:last-child  { border-radius: 0 8px 8px 0; }
+  .plinear-flush .pb:not(:last-child) { border-right-width: 0.75px; }
+  .plinear-flush .pb:not(:first-child){ border-left-width: 0.75px; }
+
+  /* pillar dot at top edge of shared border between 2 booths */
+  /* placed as ::after on left booth */
+  .pb.has-pillar-right::after {
+    content: '';
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #dc2626;
+    border: 2px solid #fff;
+    box-shadow: 0 0 8px #ff0000cc;
+    z-index: 10;
+  }
+
+  .plinear-note { font-size:14px; color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 16px; }
+
+  /* ── key ── */
+  .pillar-key { margin-top:24px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:18px 22px; display:flex; flex-direction:column; gap:10px; }
+  .pk-title { font-size:13px; font-family:'IBM Plex Mono',monospace; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; }
+  .pk-row   { display:flex; align-items:center; gap:12px; font-size:16px; }
+  .pk-seg   { font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:700; white-space:nowrap; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="tag">Booth Code Manual · v1.0</div>
+  <h1>คู่มือรหัสบูธ<br>ระบบรหัส 13 หลัก</h1>
+  <p>แนวทางการอ่าน ตีความ และใช้งานรหัสบูธสำหรับทุกอาคาร — พร้อมภาพจำลองผังบูธ</p>
+</div>
+
+<!-- SECTION 1: ANATOMY -->
+<div class="section">
+  <div class="section-title">โครงสร้างรหัสบูธ 13 หลัก</div>
+  <div class="code-anatomy">
+    <div class="code-block">
+      <div class="seg c1"><div class="chars">XX</div><div class="label">ตัวย่ออาคาร</div></div>
+      <div class="sep-dot">·</div>
+      <div class="seg c2"><div class="chars">01</div><div class="label">แถว</div></div>
+      <div class="sep-dot">·</div>
+      <div class="seg c3"><div class="chars">01</div><div class="label">คอลัมน์</div></div>
+      <div class="sep-dot">·</div>
+      <div class="seg c4"><div class="chars">00</div><div class="label">บูธรอบเสา</div></div>
+      <div class="sep-dot">·</div>
+      <div class="seg c5"><div class="chars">00177</div><div class="label">ลำดับบูธในอาคาร</div></div>
+    </div>
+
+    <table class="field-table">
+      <thead>
+        <tr><th>ตำแหน่ง</th><th>จำนวนหลัก</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dot" style="background:#4ade80"></span><span class="pos-label" style="color:var(--accent)">1–2</span></td>
+          <td>2</td>
+          <td><strong>ตัวย่ออาคาร</strong> — แต่ละอาคารมีตัวย่อเฉพาะ เช่น <span class="code-pill">AD</span> <span class="code-pill">BB</span> <span class="code-pill">CC</span> ไม่ตายตัว</td>
+          <td><span class="code-pill">AD</span> <span class="code-pill">BB</span> <span class="code-pill">CC</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:#60a5fa"></span><span class="pos-label" style="color:var(--accent2)">3–4</span></td>
+          <td>2</td>
+          <td><strong>แถว (Row)</strong> — นับจาก <span class="code-pill">01</span> ขึ้นไปตามแนวตั้ง (↕) ทิศทางกำหนดตามผังอาคาร</td>
+          <td><span class="code-pill">01</span> <span class="code-pill">05</span> <span class="code-pill">18</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:#facc15"></span><span class="pos-label" style="color:var(--accent3)">5–6</span></td>
+          <td>2</td>
+          <td><strong>คอลัมน์ (Column)</strong> — นับจาก <span class="code-pill">01</span> ตามแนวนอน (↔) ทิศทางกำหนดตามผังอาคาร</td>
+          <td><span class="code-pill">01</span> <span class="code-pill">02</span> <span class="code-pill">03</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:#f87171"></span><span class="pos-label" style="color:var(--accent4)">7–8</span></td>
+          <td>2</td>
+          <td><strong>บูธรอบเสา</strong> — <span class="code-pill">00</span> = ไม่มีเสา, <span class="code-pill">01</span>/<span class="code-pill">02</span> = ตำแหน่งรอบเสาในช่วงนั้น</td>
+          <td><span class="code-pill">00</span> <span class="code-pill">01</span> <span class="code-pill">02</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:#c084fc"></span><span class="pos-label" style="color:var(--purple)">9–13</span></td>
+          <td>5</td>
+          <td><strong>ลำดับบูธในอาคาร</strong> — เลข 5 หลักนับต่อเนื่องเฉพาะอาคารนั้น ๆ ไม่ซ้ำกัน</td>
+          <td><span class="code-pill">00177</span> <span class="code-pill">05101</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 2: FLOOR PLAN SIMULATOR -->
+<div class="section">
+  <div class="section-title">ภาพจำลองผังบูธ — คลิกบูธเพื่อดูรหัส</div>
+  <div class="sim-wrap">
+
+    <div class="note-box">
+      💡 ผังนี้เป็นการจำลองเพื่อแสดงหลักการนับ แถว (Row) ↕ และ คอลัมน์ (Column) ↔
+    </div>
+
+    <div class="axis-col"><span class="arrow">→</span> คอลัมน์ (Column) นับจาก 01 ตามแนวนอน</div>
+    <div class="axis-row"><span class="arrow">↓</span> แถว (Row) นับจาก 01 ตามแนวตั้ง</div>
+
+    <div class="floor-plan-outer">
+      <div id="floorPlan" class="floor-plan"></div>
+    </div>
+
+    <div id="infoPanel" class="info-panel">
+      <div id="ipCode"></div>
+      <div class="info-grid" id="ipGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: PILLAR DIAGRAM -->
+<div class="section">
+  <div class="section-title">ตัวอย่างบูธรอบเสา — หลัก 7–8</div>
+  <div class="sim-wrap">
+    <div class="note-box" style="background:#1e1a2a;border-color:#7f1d1d;color:#fca5a5;">
+      🔴 เสาคือจุดเล็กๆ ที่มุมรอยต่อระหว่างบูธ — 1 เสา มี 2 บูธติด: ซ้ายเสา = <strong>01</strong>, ขวาเสา = <strong>02</strong> &nbsp;|&nbsp; ไม่ติดเสาใช้ <strong>00</strong>
+    </div>
+
+    <div class="pillar-layouts">
+
+      <!-- Layout A: 2×2 flush -->
+      <div class="pillar-block">
+        <div class="pillar-label">แบบที่ 1 — เรียงหน้ากระดาน (2×2 รอบเสา)</div>
+        <div class="pillar-desc">แผงชิดกันสนิท เสาอยู่ที่จุดตัดมุมระหว่าง 4 บูธ</div>
+
+        <div class="pillar-grid-wrap">
+          <div class="p2x2-flush">
+            <!-- top-left: pillar dot at bottom-right corner -->
+            <div class="pb green">
+              <div class="pdot-abs pdot-br"></div>
+              <div class="pb-code-line"><span class="ps1">AD</span><span class="ps2">03</span><span class="ps3">02</span><span class="ps4r">01</span><span class="ps5">00153</span></div>
+              <div class="pb-name">น้ำตัว ผัก</div>
+            </div>
+            <!-- top-right -->
+            <div class="pb green">
+              <div class="pb-code-line"><span class="ps1">AD</span><span class="ps2">03</span><span class="ps3">03</span><span class="ps4r">02</span><span class="ps5">00154</span></div>
+              <div class="pb-name">ธรรมรา ผัก</div>
+            </div>
+            <!-- bottom-left -->
+            <div class="pb green">
+              <div class="pb-code-line"><span class="ps1">AD</span><span class="ps2">04</span><span class="ps3">02</span><span class="ps4r">03</span><span class="ps5">00157</span></div>
+              <div class="pb-name">อังทอา ผัก</div>
+            </div>
+            <!-- bottom-right -->
+            <div class="pb green">
+              <div class="pb-code-line"><span class="ps1">AD</span><span class="ps2">04</span><span class="ps3">03</span><span class="ps4r">04</span><span class="ps5">00158</span></div>
+              <div class="pb-name">เล็ก เบือกมัน</div>
+            </div>
+          </div>
+
+          <div class="pillar-arrow-row">
+            <div class="pa-item"><span class="pa-dot red">01</span> บน-ซ้าย</div>
+            <div class="pa-item"><span class="pa-dot red">02</span> บน-ขวา</div>
+            <div class="pa-item"><span class="pa-dot red">03</span> ล่าง-ซ้าย</div>
+            <div class="pa-item"><span class="pa-dot red">04</span> ล่าง-ขวา</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layout B: linear flush, pillar dot at top of shared border -->
+      <div class="pillar-block">
+        <div class="pillar-label">แบบที่ 2 — เรียงยาว (แผงชิดกัน เสาอยู่มุมบนรอยต่อ)</div>
+        <div class="pillar-desc">เสาอยู่ที่มุมบนของรอยต่อระหว่างบูธ — 1 เสา มี 2 บูธติด (01 ซ้าย, 02 ขวา)</div>
+
+        <div class="pillar-linear-wrap">
+          <div class="plinear-flush">
+
+            <!-- booth 1: has pillar on its right → dot at top-right -->
+            <div class="pb blue has-pillar-right">
+              <div class="pb-code-line-v"><span class="ps1">AD</span><span class="ps2">01</span><span class="ps3">01</span><span class="ps4r">01</span><span class="ps5">00011</span></div>
+              <div class="pb-name-v">วิทวัฒน์</div>
+            </div>
+
+            <!-- booth 2: right of pillar 1 -->
+            <div class="pb blue has-pillar-right">
+              <div class="pb-code-line-v"><span class="ps1">AD</span><span class="ps2">01</span><span class="ps3">02</span><span class="ps4r">02</span><span class="ps5">00022</span></div>
+              <div class="pb-name-v">ถุง ของดอง</div>
+            </div>
+
+            <!-- booth 3: no pillar -->
+            <div class="pb blue">
+              <div class="pb-code-line-v"><span class="ps1">AD</span><span class="ps2">01</span><span class="ps3">03</span><span class="ps4g">00</span><span class="ps5">00033</span></div>
+              <div class="pb-name-v">อ้อย ปูเค็ม</div>
+            </div>
+
+            <!-- booth 4: has pillar on its right -->
+            <div class="pb blue has-pillar-right">
+              <div class="pb-code-line-v"><span class="ps1">AD</span><span class="ps2">01</span><span class="ps3">04</span><span class="ps4r">01</span><span class="ps5">00044</span></div>
+              <div class="pb-name-v">บุญชู ชำ</div>
+            </div>
+
+            <!-- booth 5: yellow/special, no pillar -->
+            <div class="pb yellow-b">
+              <div class="pb-code-line-v"><span class="ps1">AD</span><span class="ps2">01</span><span class="ps3">05</span><span class="ps4g">00</span><span class="ps5">01163</span></div>
+              <div class="pb-name-v">ใหม่ ถุง</div>
+            </div>
+
+            <!-- booth 6: right of pillar 2 -->
+            <div class="pb blue">
+              <div class="pb-code-line-v"><span class="ps1">AD</span><span class="ps2">01</span><span class="ps3">06</span><span class="ps4r">02</span><span class="ps5">00066</span></div>
+              <div class="pb-name-v">—</div>
+            </div>
+
+          </div>
+
+          <div class="plinear-note">
+            💡 แต่ละเสา: บูธซ้ายเสา = <span class="code-pill" style="color:#ff6b6b">01</span> บูธขวาเสา = <span class="code-pill" style="color:#ff6b6b">02</span> — เสาถัดไปเริ่ม 01 ใหม่ &nbsp;|&nbsp; บูธที่ไม่ติดเสาใช้ <span class="code-pill">00</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end pillar-layouts -->
+
+    <!-- code key -->
+    <div class="pillar-key">
+      <div class="pk-title">คำอธิบายสีรหัส</div>
+      <div class="pk-row"><span class="ps1 pk-seg">AD</span> ตัวย่ออาคาร (หลัก 1–2)</div>
+      <div class="pk-row"><span class="ps2 pk-seg">03</span> แถว Row (หลัก 3–4)</div>
+      <div class="pk-row"><span class="ps3 pk-seg">02</span> คอลัมน์ Column (หลัก 5–6)</div>
+      <div class="pk-row"><span class="ps4r pk-seg">01</span> ตำแหน่งรอบเสา (หลัก 7–8) — <span style="color:#ff6b6b">สีแดง = ติดเสา</span></div>
+      <div class="pk-row"><span class="ps4g pk-seg">00</span> ไม่ติดเสา (หลัก 7–8) — <span style="color:var(--accent)">สีเขียว = ปกติ</span></div>
+      <div class="pk-row"><span class="ps5 pk-seg">00153</span> ลำดับบูธในอาคาร (หลัก 9–13)</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 4: RULES -->
+<div class="section">
+  <div class="section-title">กฎการตั้งรหัสบูธ</div>
+  <ul class="rule-list">
+    <li>
+      <div class="rule-no">RULE 01 — ตัวย่ออาคาร</div>
+      ตัวย่อ 2 หลักแรกกำหนดตามชื่ออาคาร เช่น <span class="code-pill">AD</span> <span class="code-pill">BB</span> <span class="code-pill">CC</span> — ไม่ตายตัวเป็น AD เสมอ แต่ละอาคารมีตัวย่อเฉพาะ
+    </li>
+    <li>
+      <div class="rule-no">RULE 02 — แถวและคอลัมน์</div>
+      แถว (หลัก 3–4) นับ ↕ แนวตั้ง | คอลัมน์ (หลัก 5–6) นับ ↔ แนวนอน — ทั้งคู่เริ่มที่ <span class="code-pill">01</span> และเติม 0 นำหน้า
+    </li>
+    <li>
+      <div class="rule-no">RULE 03 — เสาค้ำ</div>
+      หลัก 7–8 = <span class="code-pill">00</span> หากไม่มีเสาในช่วงนั้น; ใช้ <span class="code-pill">01</span>, <span class="code-pill">02</span> ฯลฯ สำหรับบูธที่อยู่รอบเสา
+    </li>
+    <li>
+      <div class="rule-no">RULE 04 — ลำดับบูธ</div>
+      หลัก 9–13 นับต่อเนื่องภายในอาคารเดียวกันเท่านั้น — อาคาร AD นับของ AD, อาคาร BB นับของ BB แยกกัน
+    </li>
+  </ul>
+</div>
+
+<footer>
+  <span>คู่มือรหัสบูธ 13 หลัก · ระบบหลายอาคาร</span>
+  <span>UPDATE 02/06/2026 · v1.0</span>
+</footer>
+
+<script>
+const BLD = 'AD';
+const ROWS = 4;
+const COLS = 3;
+let selectedCell = null;
+
+function typeClass(r, c, rows, cols) {
+  if ((r === 1 || r === rows) && (c === 1 || c === cols)) return 'pillar';
+  if (r === rows) return 'yellow';
+  if (r === Math.ceil(rows/2) && c === Math.ceil(cols/2)) return 'blue';
+  return 'green';
+}
+
+function pillarCode(r, c, rows, cols) {
+  if ((r === 1 || r === rows) && (c === 1 || c === cols)) return '01';
+  return '00';
+}
+
+function buildPlan() {
+  const bld = BLD;
+  const rows = ROWS;
+  const cols = COLS;
+
+  const grid = document.getElementById('floorPlan');
+  grid.innerHTML = '';
+  // col label width + cell widths
+  grid.style.gridTemplateColumns = `44px repeat(${cols}, 110px)`;
+
+  // col label row
+  grid.appendChild(Object.assign(document.createElement('div'), {className:'fp-corner'}));
+  for (let c = 1; c <= cols; c++) {
+    const lbl = document.createElement('div');
+    lbl.className = 'fp-col-label';
+    lbl.textContent = 'C' + String(c).padStart(2,'0');
+    grid.appendChild(lbl);
+  }
+
+  let seq = 1;
+  for (let r = 1; r <= rows; r++) {
+    const rlbl = document.createElement('div');
+    rlbl.className = 'fp-row-label';
+    rlbl.textContent = 'R' + String(r).padStart(2,'0');
+    grid.appendChild(rlbl);
+
+    for (let c = 1; c <= cols; c++) {
+      const tc = typeClass(r, c, rows, cols);
+      const pillar = pillarCode(r, c, rows, cols);
+      const rowStr = String(r).padStart(2,'0');
+      const colStr = String(c).padStart(2,'0');
+      const seqStr = String(seq).padStart(5,'0');
+      // Full 13-digit code: 2+2+2+2+5 = 13
+      const fullCode = bld + rowStr + colStr + pillar + seqStr;
+
+      const cell = document.createElement('div');
+      cell.className = `fp-cell booth-${tc}`;
+      // Show full 13-char code split across two lines for readability
+      cell.innerHTML = `
+        <div class="cell-bld">${bld}·R${rowStr}·C${colStr}</div>
+        <div class="cell-pillar">เสา:${pillar}</div>
+        <div class="cell-seq">${seqStr}</div>
+      `;
+      cell.dataset.code = fullCode;
+      cell.dataset.bld = bld;
+      cell.dataset.row = rowStr;
+      cell.dataset.col = colStr;
+      cell.dataset.pillar = pillar;
+      cell.dataset.seq = seqStr;
+
+      cell.onclick = function() { selectCell(this); };
+      grid.appendChild(cell);
+      seq++;
+    }
+  }
+  document.getElementById('infoPanel').classList.remove('show');
+  selectedCell = null;
+}
+
+function selectCell(el) {
+  if (selectedCell) selectedCell.classList.remove('selected');
+  el.classList.add('selected');
+  selectedCell = el;
+
+  const d = el.dataset;
+  document.getElementById('infoPanel').classList.add('show');
+
+  document.getElementById('ipCode').innerHTML = `
+    <div class="ip-code">
+      <span class="ip-seg ip-s1">${d.bld}</span>
+      <span class="ip-seg ip-s2">${d.row}</span>
+      <span class="ip-seg ip-s3">${d.col}</span>
+      <span class="ip-seg ip-s4">${d.pillar}</span>
+      <span class="ip-seg ip-s5">${d.seq}</span>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px;font-family:'IBM Plex Mono',monospace;">รหัสเต็ม: ${d.code} &nbsp;(${d.code.length} หลัก)</div>
+  `;
+
+  const pillarTxt = d.pillar === '00' ? `${d.pillar} &nbsp;(ไม่มีเสา)` : `${d.pillar} &nbsp;(รอบเสา ตำแหน่ง ${d.pillar})`;
+  document.getElementById('ipGrid').innerHTML = `
+    <div class="info-row"><span class="ik">ตัวย่ออาคาร (หลัก 1–2)</span><span class="iv">${d.bld}</span></div>
+    <div class="info-row"><span class="ik">แถว / Row (หลัก 3–4)</span><span class="iv">${d.row}</span></div>
+    <div class="info-row"><span class="ik">คอลัมน์ / Column (หลัก 5–6)</span><span class="iv">${d.col}</span></div>
+    <div class="info-row"><span class="ik">บูธรอบเสา (หลัก 7–8)</span><span class="iv">${pillarTxt}</span></div>
+    <div class="info-row"><span class="ik">ลำดับในอาคาร (หลัก 9–13)</span><span class="iv">${d.seq}</span></div>
+  `;
+}
+
+buildPlan();
+</script>
+</body>
+</html>
